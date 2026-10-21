@@ -1,7 +1,7 @@
 # ExoPlayer VP9 Alpha Test App
 
 A minimal Android app that plays a transparent VP9 WebM with ExoPlayer, using the
-[exoplayer_alpha fork](https://github.com/danielkpl2/media/tree/feature/vp9-alpha-decoder) of
+[exoplayer_alpha fork](https://github.com/MediaCacheDev/exoplayer-vp9-alpha/tree/feature/vp9-alpha-decoder) of
 Media3 and its `decoder_vp9_alpha` module.
 
 ## Overview
@@ -54,7 +54,7 @@ The app builds Media3 from the fork's source, so the fork has to sit next to thi
 ```
 code/
 ├── android_test_exowebmalpha/   (this repo)
-└── exoplayer_alpha/media/       (git clone -b feature/vp9-alpha-decoder https://github.com/danielkpl2/media.git)
+└── exoplayer_alpha/media/       (git clone -b feature/vp9-alpha-decoder https://github.com/MediaCacheDev/exoplayer-vp9-alpha.git exoplayer_alpha/media)
 ```
 
 Build FFmpeg for the decoder module once (see its `README.md`):
