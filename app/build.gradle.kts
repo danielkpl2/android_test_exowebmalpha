@@ -1,15 +1,17 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
 android {
-    namespace = "com.example.exowebmalphatest"
+    namespace = "dev.mediacache.android_test_exowebmalpha"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.exowebmalphatest"
-        minSdk = 24
+        applicationId = "dev.mediacache.android_test_exowebmalpha"
+        minSdk = 26
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -26,6 +28,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -34,12 +37,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         viewBinding = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
@@ -49,14 +54,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    
-    // Media3 ExoPlayer
-    implementation("androidx.media3:media3-exoplayer:1.2.1")
-    implementation("androidx.media3:media3-ui:1.2.1")
-    implementation("androidx.media3:media3-common:1.2.1")
-    implementation("androidx.media3:media3-decoder:1.2.1")
-    implementation("androidx.media3:media3-datasource:1.2.1")
-    
-    // VP9 Alpha decoder module (local AAR with FFmpeg+libvpx)
-    implementation(files("libs/lib-decoder-vp9-alpha-release.aar"))
+
+    // ExoPlayer and the VP9 alpha decoder, from the exoplayer_alpha fork (see settings.gradle.kts)
+    implementation(project(":media3-lib-exoplayer"))
+    implementation(project(":media3-lib-decoder-vp9-alpha"))
 }

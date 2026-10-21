@@ -1,62 +1,77 @@
 # ExoPlayer VP9 Alpha Test App
 
-A standalone Android app to test VP9 video playback with alpha transparency using the `decoder_vp9_alpha` module from the ExoPlayer fork.
+A minimal Android app that plays a transparent VP9 WebM with ExoPlayer, using the
+[exoplayer_alpha fork](https://github.com/danielkpl2/media/tree/feature/vp9-alpha-decoder) of
+Media3 and its `decoder_vp9_alpha` module.
 
 ## Overview
 
-This app demonstrates VP9 alpha video playback using FFmpeg's demuxer for proper WebM alpha extraction. It uses the `FfmpegVp9AlphaPlayer` class which bypasses ExoPlayer's built-in `MatroskaExtractor` (which doesn't support VP9 alpha's BlockAdditional data).
+The app is an ordinary ExoPlayer setup with one custom renderer. ExoPlayer's `AssetDataSource`
+reads `asset:///test_webm.webm`, the fork's `MatroskaExtractor` demuxes it and keeps each frame's
+alpha (the WebM `BlockAdditional` with BlockAddID 1), and `Vp9AlphaVideoRenderer` decodes with
+FFmpeg's libvpx-vp9 a few frames ahead of playback. The frames are drawn into a
+`Vp9AlphaTextureView` over a checkerboard, so the transparency shows.
 
-## Features
+```kotlin
+lateinit var renderer: Vp9AlphaVideoRenderer
+val player = ExoPlayer.Builder(context) { handler, videoListener, _, _, _ ->
+    renderer = Vp9AlphaVideoRenderer(0, handler, videoListener, 10)
+    arrayOf<Renderer>(renderer)
+}.build()
+player.createMessage(renderer)
+    .setType(Renderer.MSG_SET_VIDEO_OUTPUT)
+    .setPayload(textureView)
+    .send()
+player.setMediaItem(MediaItem.fromUri("asset:///test_webm.webm"))
+player.prepare()
+player.play()
+```
 
-- VP9 video with YUVA420P alpha channel support
-- FFmpeg-based demuxing for proper alpha extraction
-- OpenGL ES rendering with YUVA-to-RGBA shader conversion
-- Premultiplied alpha blending
-- Checkerboard background to visualize transparency
+Any URI ExoPlayer can open (http(s), `file://`, `content://`) works the same way.
 
 ## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                  MainActivity                        │
+│                  MainActivity                       │
 ├─────────────────────────────────────────────────────┤
-│                FfmpegVp9AlphaPlayer                  │
-│  - Uses FFmpeg demuxer (avformat) directly          │
-│  - Decodes with libvpx-vp9 (supports alpha)         │
-│  - Outputs YUVA420P frames                          │
+│  ExoPlayer                                          │
+│  - AssetDataSource (or any DataSource)              │
+│  - MatroskaExtractor (fork): VP9 + alpha            │
+│    BlockAdditional as supplemental data             │
+│  - Vp9AlphaVideoRenderer: libvpx-vp9 via FFmpeg,    │
+│    YUVA420P frames                                  │
 ├─────────────────────────────────────────────────────┤
-│               Vp9AlphaTextureView                    │
-│  - TextureView-based GL renderer                    │
-│  - YUVA → RGBA fragment shader                      │
-│  - Premultiplied alpha blending                     │
+│  Vp9AlphaTextureView                                │
+│  - YUVA → RGBA shader, premultiplied alpha          │
 └─────────────────────────────────────────────────────┘
 ```
 
-## Dependencies
-
-- `lib-decoder-vp9-alpha-release.aar` - Custom ExoPlayer decoder module with:
-  - FFmpeg 6.1 (libavformat, libavcodec, libavutil)
-  - libvpx-vp9 for VP9 alpha decoding
-  - JNI bindings for file-based demuxing
-
 ## Building
 
-1. Ensure you have the `lib-decoder-vp9-alpha-release.aar` in `app/libs/`
+The app builds Media3 from the fork's source, so the fork has to sit next to this repo:
 
-2. Build and run:
-   ```bash
-   ./gradlew assembleDebug
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   ```
+```
+code/
+├── android_test_exowebmalpha/   (this repo)
+└── exoplayer_alpha/media/       (git clone -b feature/vp9-alpha-decoder https://github.com/danielkpl2/media.git)
+```
 
-## Why FFmpeg Demuxer?
+Build FFmpeg for the decoder module once (see its `README.md`):
 
-ExoPlayer's built-in `MatroskaExtractor` doesn't extract VP9 alpha data from WebM files. VP9 alpha is encoded as:
-- Main video data in WebM `Block` elements
-- Alpha plane data in `BlockAdditional` elements (BlockAddID=1)
+```bash
+export ANDROID_NDK_HOME=/path/to/android-ndk
+cd ../exoplayer_alpha/media/libraries/decoder_vp9_alpha/src/main/jni
+./build_ffmpeg.sh
+```
 
-FFmpeg's `matroska` demuxer properly combines these into single packets that the `libvpx-vp9` decoder can process to output YUVA420P frames.
+Then build and install:
+
+```bash
+./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
 
 ## License
 
-Apache License 2.0 (same as ExoPlayer)
+Apache License 2.0 (same as ExoPlayer). The FFmpeg build in the decoder module is LGPL.

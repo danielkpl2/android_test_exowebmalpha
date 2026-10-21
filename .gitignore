@@ -59,6 +59,3 @@ fastlane/readme.md
 # OS-specific files
 .DS_Store
 Thumbs.db
-
-# Prebuilt libraries (keep in libs/)
-# app/libs/ is NOT ignored as it contains the VP9 alpha decoder AAR
