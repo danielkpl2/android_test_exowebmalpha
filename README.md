@@ -53,7 +53,7 @@ The app builds Media3 from the fork's source, so the fork has to sit next to thi
 
 ```
 code/
-├── android_test_exowebmalpha/   (this repo)
+├── exoplayer-vp9-alpha-test/    (this repo)
 └── exoplayer_alpha/media/       (git clone -b feature/vp9-alpha-decoder https://github.com/MediaCacheDev/exoplayer-vp9-alpha.git exoplayer_alpha/media)
 ```
 
