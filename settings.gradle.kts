@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ExoWebMAlphaTest"
+rootProject.name = "exoplayer-vp9-alpha-test"
 include(":app")
 
 // Media3 from the exoplayer_alpha fork, built from source: only the modules the app uses.

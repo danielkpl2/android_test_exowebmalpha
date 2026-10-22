@@ -1,4 +1,4 @@
-package dev.mediacache.android_test_exowebmalpha
+package dev.mediacache.exoplayervp9alphatest
 
 import android.graphics.Canvas
 import android.graphics.Color
@@ -17,7 +17,7 @@ import androidx.media3.decoder.vp9alpha.Vp9AlphaTextureView
 import androidx.media3.decoder.vp9alpha.Vp9AlphaVideoRenderer
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.Renderer
-import dev.mediacache.android_test_exowebmalpha.databinding.ActivityMainBinding
+import dev.mediacache.exoplayervp9alphatest.databinding.ActivityMainBinding
 
 /**
  * Plays a transparent VP9 WebM with ExoPlayer over a checkerboard.

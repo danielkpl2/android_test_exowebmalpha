@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.mediacache.android_test_exowebmalpha"
+    namespace = "dev.mediacache.exoplayervp9alphatest"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.mediacache.android_test_exowebmalpha"
+        applicationId = "dev.mediacache.exoplayervp9alphatest"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
